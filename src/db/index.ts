@@ -47,6 +47,9 @@ export const pool =
     idleTimeoutMillis: isServerless ? 5_000 : 30_000,
     // Allow extra time for Neon free-tier compute to wake from scale-to-zero
     connectionTimeoutMillis: 15_000,
+    query_timeout: 20_000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10_000,
   });
 
 // On Vercel Fluid Compute, ensure idle pg clients are released before suspension

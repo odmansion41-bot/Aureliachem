@@ -19,7 +19,7 @@ export const DEFAULT_HERO: HeroContent = {
     "https://videos.pexels.com/video-files/8485641/8485641-hd_1920_1080_25fps.mp4",
   posterUrl: "/images/hero-poster.jpg",
   companyFilmUrl:
-    "https://videos.pexels.com/video-files/9244464/9244464-hd_1920_1080_25fps.mp4",
+    "https://videos.pexels.com/video-files/9244464/9244464-hd_1280_720_25fps.mp4",
   companyFilmTitle: "Inside AureliaChem Global — Precision Formulation at Scale",
   floatingCardTitle: "99.8% Batch Purity",
   floatingCardSubtitle: "ISO 9001:2015 & GMP verified across US, Canada & Japan",
@@ -257,7 +257,7 @@ export const DEFAULT_PRODUCTS = [
       "Liquid laundry detergent, dishwashing liquid, shampoo, hand wash, industrial degreasers",
     imageUrl: "/images/cat-detergents.jpg",
     videoUrl:
-      "https://videos.pexels.com/video-files/10188154/10188154-hd_1920_1080_25fps.mp4",
+      "https://videos.pexels.com/video-files/8485644/8485644-hd_1280_720_25fps.mp4",
     featured: true,
     sortOrder: 1,
   },
@@ -505,9 +505,9 @@ export const DEFAULT_VIDEOS = [
     description:
       "Evaluating foam stability, clarity, and rapid-rinse performance of our SLES 70% and biodegradable surfactant blends.",
     videoUrl:
-      "https://videos.pexels.com/video-files/10188154/10188154-hd_1920_1080_25fps.mp4",
+      "https://videos.pexels.com/video-files/8485644/8485644-hd_1280_720_25fps.mp4",
     posterUrl: "/images/cat-detergents.jpg",
-    duration: "1:53",
+    duration: "0:09",
     featured: false,
     sortOrder: 2,
   },

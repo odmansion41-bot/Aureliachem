@@ -98,13 +98,21 @@ export function PwaProvider({
       }
     }, 0);
 
-    // Register Service Worker
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
-        .catch(() => {
-          // ignore SW registration failure in restricted sandboxes
-        });
+    // Defer Service Worker registration until after window load so it doesn't
+    // compete with initial paint and critical assets on slow mobile networks.
+    const registerSw = () => {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+          .register("/sw.js", { scope: "/" })
+          .catch(() => {
+            // ignore SW registration failure in restricted sandboxes
+          });
+      }
+    };
+    if (document.readyState === "complete") {
+      window.setTimeout(registerSw, 1000);
+    } else {
+      window.addEventListener("load", registerSw, { once: true });
     }
 
     const onBeforeInstall = (e: Event) => {
@@ -123,6 +131,7 @@ export function PwaProvider({
 
     return () => {
       window.clearTimeout(timer);
+      window.removeEventListener("load", registerSw);
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
     };

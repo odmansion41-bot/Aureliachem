@@ -1,13 +1,13 @@
-const CACHE_VERSION = "aureliachem-pwa-v1";
+const CACHE_VERSION = "aureliachem-pwa-v2";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
+const PAGES_CACHE = `${CACHE_VERSION}-pages`;
 const OFFLINE_URL = "/offline.html";
+const NAV_TIMEOUT_MS = 10000;
 
 const PRECACHE_URLS = [
   OFFLINE_URL,
   "/icons/icon-192.png",
-  "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
-  "/images/logo-mark.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -22,18 +22,38 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => !key.startsWith(CACHE_VERSION))
-            .map((key) => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
+    (async () => {
+      if (self.registration.navigationPreload) {
+        try {
+          await self.registration.navigationPreload.enable();
+        } catch {
+          // ignore unsupported environments
+        }
+      }
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => !key.startsWith(CACHE_VERSION))
+          .map((key) => caches.delete(key))
+      );
+      await self.clients.claim();
+    })()
   );
 });
+
+async function fetchWithTimeout(request, preloadPromise, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    if (preloadPromise) {
+      const preloaded = await preloadPromise;
+      if (preloaded) return preloaded;
+    }
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
@@ -47,19 +67,34 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Navigation requests: network-first, fall back to offline page
+  // Navigation requests: network-first with timeout, then cached page, then offline page
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(async () => {
-        const cached = await caches.match(OFFLINE_URL);
-        return (
-          cached ||
-          new Response("Offline — please reconnect to continue.", {
-            status: 503,
-            headers: { "Content-Type": "text/plain" },
-          })
-        );
-      })
+      (async () => {
+        const cache = await caches.open(PAGES_CACHE);
+        try {
+          const response = await fetchWithTimeout(
+            request,
+            event.preloadResponse,
+            NAV_TIMEOUT_MS
+          );
+          if (response && response.ok) {
+            cache.put(request, response.clone()).catch(() => {});
+          }
+          return response;
+        } catch {
+          const cachedPage = await cache.match(request);
+          if (cachedPage) return cachedPage;
+          const offline = await caches.match(OFFLINE_URL);
+          return (
+            offline ||
+            new Response("Offline — please reconnect to continue.", {
+              status: 503,
+              headers: { "Content-Type": "text/plain" },
+            })
+          );
+        }
+      })()
     );
     return;
   }

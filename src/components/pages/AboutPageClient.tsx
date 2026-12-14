@@ -305,6 +305,8 @@ export function AboutPageClient({
                   <img
                     src={branch.imageUrl}
                     alt={`${tx(branch.city)}, ${tx(branch.country)}`}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0a1f44]/60 via-transparent to-transparent" />

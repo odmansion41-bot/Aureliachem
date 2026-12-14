@@ -7,6 +7,7 @@ import { ensureSeeded } from "@/lib/content";
 import { createNotification } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 const inquirySchema = z.object({
   type: z.enum(["enquiry", "partnership", "investment"]).default("enquiry"),

@@ -4,6 +4,7 @@ import { AdminPortal } from "@/components/admin/AdminPortal";
 import { DEFAULT_SETTINGS } from "@/db/seed-data";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 export default async function AdminPage() {
   const session = await getAdminSession();

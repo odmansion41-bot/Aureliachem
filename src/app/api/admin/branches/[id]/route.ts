@@ -38,9 +38,11 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
   }
   const [updated] = await db.update(branches).set(parsed.data).where(eq(branches.id, id)).returning();
   if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/about");
   revalidatePath("/contact");
+  revalidatePath("/policies");
   return NextResponse.json(updated);
 }
 
@@ -51,8 +53,10 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
   if (!Number.isInteger(id)) return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
 
   await db.delete(branches).where(eq(branches.id, id));
+  revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/about");
   revalidatePath("/contact");
+  revalidatePath("/policies");
   return NextResponse.json({ ok: true });
 }

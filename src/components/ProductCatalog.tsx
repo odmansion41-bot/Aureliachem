@@ -154,6 +154,8 @@ export function ProductCatalog({
                     <img
                       src={cat.imageUrl}
                       alt={tx(cat.name)}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0a1f44]/40 via-transparent to-transparent" />
@@ -284,6 +286,8 @@ export function ProductCatalog({
                       <img
                         src={product.imageUrl}
                         alt={tx(product.name)}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
                       <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">

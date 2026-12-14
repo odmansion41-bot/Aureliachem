@@ -33,8 +33,11 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
   if (d.slug) patch.slug = slugify(d.slug);
   const [updated] = await db.update(policies).set(patch).where(eq(policies.id, id)).returning();
   if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  revalidatePath("/", "layout");
   revalidatePath("/policies");
   revalidatePath("/");
+  revalidatePath("/about");
+  revalidatePath("/contact");
   return NextResponse.json(updated);
 }
 
@@ -45,7 +48,10 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
   if (!Number.isInteger(id)) return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
 
   await db.delete(policies).where(eq(policies.id, id));
+  revalidatePath("/", "layout");
   revalidatePath("/policies");
   revalidatePath("/");
+  revalidatePath("/about");
+  revalidatePath("/contact");
   return NextResponse.json({ ok: true });
 }

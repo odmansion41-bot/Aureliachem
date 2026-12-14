@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import {
   Play,
@@ -34,11 +34,38 @@ export function HomeHero({
 }: HomeHeroProps) {
   const { tx } = useLanguage();
   const [filmOpen, setFilmOpen] = useState(false);
-  const [previewPlaying, setPreviewPlaying] = useState(true);
+  const [loadPreviewVideo, setLoadPreviewVideo] = useState(false);
+  const [previewPlaying, setPreviewPlaying] = useState(false);
   const [previewMuted, setPreviewMuted] = useState(true);
   const previewRef = useRef<HTMLVideoElement | null>(null);
 
+  // Defer streaming the hero preview video until after initial paint so phones
+  // on slow mobile data render the page immediately. Skip auto-loading when the
+  // user has Data Saver on or is on a very slow (2G/slow-2G) connection.
+  useEffect(() => {
+    type NetInfo = { saveData?: boolean; effectiveType?: string };
+    const conn = (navigator as Navigator & { connection?: NetInfo }).connection;
+    const isSlow =
+      Boolean(conn?.saveData) ||
+      conn?.effectiveType === "slow-2g" ||
+      conn?.effectiveType === "2g";
+    const prefersReducedMotion =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+    if (isSlow || prefersReducedMotion) return;
+
+    const timer = window.setTimeout(() => {
+      setLoadPreviewVideo(true);
+      setPreviewPlaying(true);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const togglePreview = () => {
+    if (!loadPreviewVideo) {
+      setLoadPreviewVideo(true);
+      setPreviewPlaying(true);
+      return;
+    }
     const el = previewRef.current;
     if (!el) return;
     if (el.paused) {
@@ -60,19 +87,17 @@ export function HomeHero({
   return (
     <>
       <section className="relative overflow-hidden border-b border-sky-100 bg-white">
-        {/* Full-bleed bright ambient background video */}
+        {/* Full-bleed bright ambient background (single lightweight image so phones don't decode two simultaneous 1080p videos) */}
         <div className="absolute inset-0 z-0">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            poster={hero.posterUrl || "/images/hero-poster.jpg"}
-            className="h-full w-full object-cover opacity-55"
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={hero.posterUrl || "/images/hero-poster.jpg"}
+            alt=""
             aria-hidden="true"
-          >
-            <source src={hero.videoUrl} type="video/mp4" />
-          </video>
+            decoding="async"
+            fetchPriority="high"
+            className="h-full w-full object-cover opacity-55"
+          />
           <div className="hero-bright-scrim absolute inset-0" />
           <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-sky-300/30 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-cyan-200/35 blur-3xl" />
@@ -147,15 +172,17 @@ export function HomeHero({
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-sky-50">
                     <video
                       ref={previewRef}
-                      autoPlay
+                      src={loadPreviewVideo ? hero.videoUrl : undefined}
+                      autoPlay={loadPreviewVideo}
                       loop
                       muted
                       playsInline
+                      preload={loadPreviewVideo ? "metadata" : "none"}
                       poster={hero.posterUrl || "/images/hero-poster.jpg"}
+                      onPlay={() => setPreviewPlaying(true)}
+                      onPause={() => setPreviewPlaying(false)}
                       className="h-full w-full object-cover"
-                    >
-                      <source src={hero.videoUrl} type="video/mp4" />
-                    </video>
+                    />
 
                     <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-[#0a1f44]/45 to-transparent px-3 py-2.5 sm:px-4 sm:py-3">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-[#0a1f44] backdrop-blur-md sm:px-3 sm:text-[11px]">

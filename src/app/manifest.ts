@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getSiteSettings } from "@/lib/content";
 import { DEFAULT_SETTINGS } from "@/db/seed-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   let companyName = DEFAULT_SETTINGS.companyName;

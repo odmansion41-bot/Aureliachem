@@ -41,8 +41,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message || "Invalid data" }, { status: 400 });
   }
   const [created] = await db.insert(branches).values(parsed.data).returning();
+  revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/about");
   revalidatePath("/contact");
+  revalidatePath("/policies");
   return NextResponse.json(created, { status: 201 });
 }

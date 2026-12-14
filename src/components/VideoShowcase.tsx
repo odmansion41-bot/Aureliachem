@@ -62,7 +62,7 @@ export function VideoShowcase({
                   poster={active.posterUrl}
                   controls
                   playsInline
-                  preload="metadata"
+                  preload="none"
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -111,6 +111,8 @@ export function VideoShowcase({
                       <img
                         src={video.posterUrl}
                         alt={tx(video.title)}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 flex items-center justify-center bg-[#0a1f44]/25">

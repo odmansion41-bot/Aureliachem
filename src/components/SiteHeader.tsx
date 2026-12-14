@@ -62,6 +62,9 @@ export function SiteHeader({
             <img
               src={logoUrl || "/images/logo-mark.png"}
               alt={`${companyName} logo`}
+              width={36}
+              height={36}
+              decoding="async"
               className="h-8 w-8 object-contain sm:h-9 sm:w-9"
             />
           </div>

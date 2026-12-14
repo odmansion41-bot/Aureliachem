@@ -8,7 +8,8 @@ import {
   getBranches,
 } from "@/lib/content";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+export const maxDuration = 30;
 
 export default async function HomePage() {
   const [settings, categoryList, productList, videoList, branchList] =

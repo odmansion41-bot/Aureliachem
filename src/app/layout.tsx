@@ -1,18 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { cookies } from "next/headers";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { getSiteSettings } from "@/lib/content";
 import { DEFAULT_SETTINGS } from "@/db/seed-data";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { PwaProvider } from "@/components/PwaProvider";
-import {
-  DEFAULT_LOCALE,
-  LANG_STORAGE_KEY,
-  getLanguageMeta,
-  isValidLocale,
-} from "@/lib/i18n/languages";
+import { DEFAULT_LOCALE } from "@/lib/i18n/languages";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -27,7 +21,9 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-export const dynamic = "force-dynamic";
+// Allow public pages to be cached at the global CDN edge (ISR) and invalidated
+// immediately via revalidatePath() when an admin edits content.
+export const revalidate = 3600;
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -91,15 +87,6 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  let initialLocale = DEFAULT_LOCALE;
-  try {
-    const cookieStore = await cookies();
-    const raw = cookieStore.get(LANG_STORAGE_KEY)?.value;
-    if (isValidLocale(raw)) initialLocale = raw;
-  } catch {
-    // ignore
-  }
-
   let appName = DEFAULT_SETTINGS.companyName;
   let logoUrl = DEFAULT_SETTINGS.logoUrl;
   try {
@@ -110,17 +97,20 @@ export default async function RootLayout({
     // fallback
   }
 
-  const meta = getLanguageMeta(initialLocale);
-
   return (
     <html
-      lang={meta.code}
-      dir={meta.dir}
+      lang={DEFAULT_LOCALE}
+      dir="ltr"
       className={`${inter.variable} ${plusJakarta.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <link rel="dns-prefetch" href="https://images.pexels.com" />
+        <link rel="preconnect" href="https://images.pexels.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://videos.pexels.com" />
+      </head>
       <body className="min-h-dvh bg-white text-[#0a1f44] antialiased selection:bg-[#0095ff]/20 selection:text-[#0057d9]">
-        <LanguageProvider initialLocale={initialLocale}>
+        <LanguageProvider initialLocale={DEFAULT_LOCALE}>
           <PwaProvider appName={appName} logoUrl={logoUrl}>
             {children}
           </PwaProvider>

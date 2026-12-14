@@ -3,7 +3,8 @@ import { PublicShell } from "@/components/PublicShell";
 import { PoliciesPageClient } from "@/components/pages/PoliciesPageClient";
 import { getSiteSettings, getPolicies } from "@/lib/content";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+export const maxDuration = 30;
 
 export const metadata: Metadata = {
   title: "Policies & Compliance",

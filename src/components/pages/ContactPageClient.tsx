@@ -1,10 +1,12 @@
 "use client";
 
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Mail, Phone, MapPin, Clock, ShieldCheck } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { CertifiedBadge } from "@/components/CertifiedBadge";
 import { useLanguage } from "@/components/LanguageProvider";
-import type { ContactContent, InquiryType } from "@/lib/types";
+import type { ContactContent, InquiryTrack, InquiryType } from "@/lib/types";
 
 interface ContactBranch {
   id: number;
@@ -26,8 +28,25 @@ interface ContactPageClientProps {
   certBadgeSubtitle: string;
   certBadgeCode: string;
   branches: ContactBranch[];
-  initialType: InquiryType;
-  initialProduct: string;
+}
+
+function ContactFormWithParams({ tracks }: { tracks: InquiryTrack[] }) {
+  const searchParams = useSearchParams();
+  const rawType = searchParams.get("type");
+  const initialType: InquiryType =
+    rawType === "partnership" || rawType === "investment"
+      ? rawType
+      : "enquiry";
+  const initialProduct = searchParams.get("product") ?? "";
+
+  return (
+    <ContactForm
+      key={`${initialType}:${initialProduct}`}
+      tracks={tracks}
+      initialType={initialType}
+      initialProduct={initialProduct}
+    />
+  );
 }
 
 export function ContactPageClient({
@@ -40,8 +59,6 @@ export function ContactPageClient({
   certBadgeSubtitle,
   certBadgeCode,
   branches,
-  initialType,
-  initialProduct,
 }: ContactPageClientProps) {
   const { tx } = useLanguage();
 
@@ -68,11 +85,9 @@ export function ContactPageClient({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-8">
-              <ContactForm
-                tracks={contact.tracks}
-                initialType={initialType}
-                initialProduct={initialProduct}
-              />
+              <Suspense fallback={<ContactForm tracks={contact.tracks} />}>
+                <ContactFormWithParams tracks={contact.tracks} />
+              </Suspense>
             </div>
 
             <aside className="space-y-6 lg:col-span-4">

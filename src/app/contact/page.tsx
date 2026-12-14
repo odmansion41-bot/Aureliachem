@@ -2,32 +2,19 @@ import type { Metadata } from "next";
 import { PublicShell } from "@/components/PublicShell";
 import { ContactPageClient } from "@/components/pages/ContactPageClient";
 import { getSiteSettings, getBranches } from "@/lib/content";
-import type { InquiryType } from "@/lib/types";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+export const maxDuration = 30;
 
 export const metadata: Metadata = {
   title: "Contact Us",
 };
 
-interface ContactPageProps {
-  searchParams: Promise<{ type?: string; product?: string }>;
-}
-
-export default async function ContactPage({ searchParams }: ContactPageProps) {
-  const [settings, branchList, params] = await Promise.all([
+export default async function ContactPage() {
+  const [settings, branchList] = await Promise.all([
     getSiteSettings(),
     getBranches(),
-    searchParams,
   ]);
-
-  const rawType = params.type;
-  const initialType: InquiryType =
-    rawType === "partnership" || rawType === "investment"
-      ? rawType
-      : "enquiry";
-  const initialProduct =
-    typeof params.product === "string" ? params.product : "";
 
   return (
     <PublicShell>
@@ -49,8 +36,6 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           email: b.email,
           isHq: b.isHq,
         }))}
-        initialType={initialType}
-        initialProduct={initialProduct}
       />
     </PublicShell>
   );

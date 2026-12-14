@@ -4,7 +4,8 @@ import { AboutPageClient } from "@/components/pages/AboutPageClient";
 import { getSiteSettings, getBranches, getMilestones } from "@/lib/content";
 import { getYearsInExistence } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+export const maxDuration = 30;
 
 export const metadata: Metadata = {
   title: "About Us",

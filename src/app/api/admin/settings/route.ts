@@ -98,10 +98,12 @@ export async function PUT(req: Request) {
       .where(eq(siteSettings.id, 1))
       .returning();
 
+    revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/about");
     revalidatePath("/contact");
     revalidatePath("/policies");
+    revalidatePath("/manifest.webmanifest");
 
     const section = data.heroJson || data.homeJson
       ? "Homepage"

@@ -15,16 +15,16 @@ const IMAGE_EXTS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"]);
 // Static fallback list for serverless environments where public/ is served
 // from the CDN and may not be present inside the function filesystem.
 const BUILTIN_ASSETS: Array<{ filename: string; size: number }> = [
-  { filename: "logo-mark.png", size: 1585622 },
-  { filename: "hero-poster.jpg", size: 505235 },
-  { filename: "about-facility.jpg", size: 656581 },
-  { filename: "cat-detergents.jpg", size: 322469 },
-  { filename: "cat-soap.jpg", size: 391309 },
-  { filename: "cat-cream.jpg", size: 333443 },
-  { filename: "cat-skincare.jpg", size: 333788 },
-  { filename: "branch-us.jpg", size: 930423 },
-  { filename: "branch-canada.jpg", size: 841199 },
-  { filename: "branch-japan.jpg", size: 771951 },
+  { filename: "logo-mark.png", size: 41247 },
+  { filename: "hero-poster.jpg", size: 188387 },
+  { filename: "about-facility.jpg", size: 209028 },
+  { filename: "cat-detergents.jpg", size: 56544 },
+  { filename: "cat-soap.jpg", size: 69613 },
+  { filename: "cat-cream.jpg", size: 62142 },
+  { filename: "cat-skincare.jpg", size: 63953 },
+  { filename: "branch-us.jpg", size: 149230 },
+  { filename: "branch-canada.jpg", size: 141436 },
+  { filename: "branch-japan.jpg", size: 232274 },
 ];
 
 export async function GET() {

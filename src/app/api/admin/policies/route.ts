@@ -36,8 +36,11 @@ export async function POST(req: Request) {
     const d = parsed.data;
     const slug = slugify(d.slug || d.title) || `policy-${Date.now()}`;
     const [created] = await db.insert(policies).values({ ...d, slug }).returning();
+    revalidatePath("/", "layout");
     revalidatePath("/policies");
     revalidatePath("/");
+    revalidatePath("/about");
+    revalidatePath("/contact");
     return NextResponse.json(created, { status: 201 });
   } catch (err) {
     console.error(err);

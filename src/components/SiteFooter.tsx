@@ -67,6 +67,10 @@ export function SiteFooter({
                 <img
                   src={logoUrl || "/images/logo-mark.png"}
                   alt={`${companyName} logo`}
+                  width={36}
+                  height={36}
+                  loading="lazy"
+                  decoding="async"
                   className="h-9 w-9 object-contain"
                 />
               </div>

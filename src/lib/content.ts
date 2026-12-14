@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { db } from "@/db";
 import {
   siteSettings,
@@ -14,24 +15,47 @@ import { asc, desc, eq } from "drizzle-orm";
 import { seedDatabase } from "@/db/seed";
 import { DEFAULT_SETTINGS } from "@/db/seed-data";
 
-let seedPromise: Promise<void> | null = null;
-let seededChecked = false;
+const globalForSeed = globalThis as typeof globalThis & {
+  __aureliachemSeeded?: boolean;
+  __aureliachemSeedPromise?: Promise<void> | null;
+};
 
+/**
+ * Fast cold-start guard: performs a single lightweight primary-key lookup
+ * instead of running DDL + 10 COUNT(*) queries on every serverless cold start.
+ * Only executes the full schema + seed routine when the database is empty or
+ * tables do not exist yet.
+ */
 export async function ensureSeeded(): Promise<void> {
-  if (seededChecked) return;
-  if (!seedPromise) {
-    seedPromise = (async () => {
+  if (globalForSeed.__aureliachemSeeded) return;
+  if (!globalForSeed.__aureliachemSeedPromise) {
+    globalForSeed.__aureliachemSeedPromise = (async () => {
+      try {
+        const existing = await db
+          .select({ id: siteSettings.id })
+          .from(siteSettings)
+          .where(eq(siteSettings.id, 1))
+          .limit(1);
+        if (existing.length > 0) {
+          globalForSeed.__aureliachemSeeded = true;
+          return;
+        }
+      } catch {
+        // Table likely doesn't exist yet on a brand-new database — fall through to seedDatabase()
+      }
       await seedDatabase();
-      seededChecked = true;
+      globalForSeed.__aureliachemSeeded = true;
     })().catch((err) => {
-      seedPromise = null;
+      globalForSeed.__aureliachemSeedPromise = null;
       throw err;
     });
   }
-  await seedPromise;
+  await globalForSeed.__aureliachemSeedPromise;
 }
 
-export async function getSiteSettings() {
+// React cache() deduplicates identical reads within a single SSR/ISR render pass
+// (e.g. generateMetadata + RootLayout + PublicShell + Page share one DB query).
+export const getSiteSettings = cache(async () => {
   await ensureSeeded();
   const rows = await db
     .select()
@@ -45,55 +69,81 @@ export async function getSiteSettings() {
     };
   }
   return rows[0];
-}
+});
 
-export async function getCategories() {
+export const getCategories = cache(async () => {
   await ensureSeeded();
   return db
     .select()
     .from(categories)
     .orderBy(asc(categories.sortOrder), asc(categories.id));
-}
+});
 
-export async function getProducts() {
+export const getProducts = cache(async () => {
   await ensureSeeded();
   return db
     .select()
     .from(products)
     .orderBy(asc(products.sortOrder), asc(products.id));
-}
+});
 
-export async function getVideos() {
+export const getVideos = cache(async () => {
   await ensureSeeded();
   return db
     .select()
     .from(videos)
     .orderBy(asc(videos.sortOrder), asc(videos.id));
-}
+});
 
-export async function getBranches() {
+export const getBranches = cache(async () => {
   await ensureSeeded();
   return db
     .select()
     .from(branches)
     .orderBy(asc(branches.sortOrder), asc(branches.id));
-}
+});
 
-export async function getMilestones() {
+export const getBranchSummaries = cache(async () => {
+  await ensureSeeded();
+  return db
+    .select({
+      id: branches.id,
+      country: branches.country,
+      city: branches.city,
+      phone: branches.phone,
+      isHq: branches.isHq,
+    })
+    .from(branches)
+    .orderBy(asc(branches.sortOrder), asc(branches.id));
+});
+
+export const getMilestones = cache(async () => {
   await ensureSeeded();
   return db
     .select()
     .from(milestones)
     .orderBy(asc(milestones.sortOrder), asc(milestones.id));
-}
+});
 
-export async function getPolicies() {
+export const getPolicies = cache(async () => {
   await ensureSeeded();
   return db
     .select()
     .from(policies)
     .orderBy(asc(policies.sortOrder), asc(policies.id));
-}
+});
+
+export const getPolicySummaries = cache(async () => {
+  await ensureSeeded();
+  return db
+    .select({
+      id: policies.id,
+      slug: policies.slug,
+      title: policies.title,
+    })
+    .from(policies)
+    .orderBy(asc(policies.sortOrder), asc(policies.id));
+});
 
 export async function getInquiries() {
   await ensureSeeded();
@@ -109,14 +159,14 @@ export async function getNotifications(limit = 100) {
     .limit(limit);
 }
 
-export async function getPublicShellData() {
+export const getPublicShellData = cache(async () => {
   const [settings, branchList, policyList] = await Promise.all([
     getSiteSettings(),
-    getBranches(),
-    getPolicies(),
+    getBranchSummaries(),
+    getPolicySummaries(),
   ]);
   return { settings, branches: branchList, policies: policyList };
-}
+});
 
 export async function getAdminBootstrapData(session: {
   username: string;
